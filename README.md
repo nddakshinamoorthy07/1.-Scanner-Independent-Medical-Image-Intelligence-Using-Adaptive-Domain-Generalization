@@ -72,25 +72,28 @@ Any number of sites and classes works. The pipeline is unchanged.
 
 ## Results (leave-one-scanner-out, accuracy on the unseen scanner)
 
-| Method | Unseen A | Unseen B | Unseen C | Unseen D | **Mean (B, D)** |
-|---|---|---|---|---|---|
-| Baseline CNN (ERM) | 100.0% | 55.8% | 92.5% | 51.0% | **53.4%** |
-| + DIP harmonisation | 99.2% | 95.2% | 90.4% | 60.8% | **78.0%** |
-| + scanner augmentation | – | 91.0% | – | 81.5% | **86.2%** |
-| + MixStyle + DANN | – | 93.1% | – | 83.9% | **88.5%** |
-| + test-time adaptation (full ADG) | – | 95.6% | – | 92.6% | **94.1%** |
+| Method | Unseen A | Unseen B | Unseen C | Unseen D | **Mean** | Worst scanner |
+|---|---|---|---|---|---|---|
+| Baseline CNN (ERM) | 100.0% | 55.8% | 92.5% | 51.0% | **74.8%** | 51.0% |
+| + DIP harmonisation | 99.2% | 95.2% | 90.4% | 60.8% | **86.4%** | 60.8% |
+| + scanner augmentation | 99.4% | 91.0% | 99.5% | 81.5% | **92.8%** | 81.5% |
+| + MixStyle + DANN | 98.9% | 93.1% | 99.9% | 83.9% | **93.9%** | 83.9% |
+| + test-time adaptation (full ADG) | 98.9% | 95.6% | 100.0% | 92.6% | **96.8%** | 92.6% |
 
-Every model reaches 98–99% on held-out images from the scanners it was trained on
+Every model reaches 97–99% on held-out images from the scanners it was trained on
 (source validation). The table measures how much of that survives on a **new** scanner.
 
+* The full method raises mean unseen-scanner accuracy from **74.8% to 96.8%**. The
+  worst case rises from **51.0% to 92.6%**, and that worst case is what matters
+  when a model is deployed at a new hospital.
 * Scanner **D** (different vendor, inverted gray/white-matter contrast) breaks the
-  baseline completely: **51.0%**, which is chance. Each ADG stage adds accuracy, and the
-  full method reaches **92.6%**.
+  baseline completely: 51.0%, which is chance. Each ADG stage adds accuracy:
+  60.8% → 81.5% → 83.9% → **92.6%**.
 * On scanner **B** (1.5T, noisy, strong bias), DIP harmonisation alone lifts the
   baseline from 55.8% to 95.2%. The full method reaches 95.6%.
 * Scanners A and C are mild shifts, and the baseline already does well on them.
-  The augmentation and ADG folds for A and C were not run in this benchmark ("–").
-  Run `python run_experiments.py --resume` to fill them in.
+  ADG keeps them at 98.9–100%. On A it is 1.1 points below the baseline's 100%,
+  which is the small cost of training for invariance.
 * The baseline's AUC stays high (about 0.97) on unseen scanners while its accuracy collapses.
   It still ranks tumours above normals, but the scanner shift moves its decision
   threshold. Test-time adaptation (AdaBN + TENT) repairs exactly this.
